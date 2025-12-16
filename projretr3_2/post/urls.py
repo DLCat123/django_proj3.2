@@ -12,4 +12,5 @@ urlpatterns = [
     path('album/', AlbumListView.as_view(), name="album"),
     path('album/<int:pk>/', AlbumDetailView.as_view(), name="album_detail"),
     path('post/', PostListView.as_view(), name="post"),
+    path('api/search/', views.spotify_search_view, name="spotify_search"),
 ]

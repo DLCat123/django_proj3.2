@@ -1,8 +1,10 @@
 from django.shortcuts import render
 from django.views.generic import ListView, DetailView,  CreateView
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import JsonResponse
 from .models import Song, Album, Posts
 from django.contrib.auth.decorators import login_required
+from . import api
 # Create your views here.
 
 class SongListView(ListView):
@@ -24,7 +26,7 @@ class AlbumDetailView(DetailView):
 class CreateSong(LoginRequiredMixin, CreateView):
     model = Song
     template_name = 'songs/create.html'
-    fields = ['song_title', 'artist', 'album', 'audio_file', 'duration']
+    fields = ['song_title', 'artist', 'album', 'audio_file', 'duration', 'song_cover']
     
     success_url = '/'
     
@@ -71,3 +73,7 @@ class CreatePosts(LoginRequiredMixin, CreateView):
         
         return super().form_valid(form)
 
+def spotify_search_view(request):
+    query = request.GET.get('q', 'Coldplay')
+    results = api.search_spotify(query)
+    return JsonResponse(results, safe=False, json_dumps_params={'indent': 2})

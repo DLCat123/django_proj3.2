@@ -1,15 +1,29 @@
 {% extends "base.html" %}
 
-{% block title %}Create a post{% endblock %}
+{% block title %}Create Song{% endblock %}
 
 {% block content %}
-<div class="self-center dark:bg-zinc-600">
-    <form method="post">
-        <div class="flex flex-col gap-4">
+<div class="flex items-center justify-center min-h-[80vh]">
+    <div class="w-full max-w-lg p-8 bg-white rounded-xl shadow-2xl dark:bg-zinc-800">
+        <h2 class="mb-6 text-2xl font-bold text-center">Create New Song</h2>
+
+        <form method="post" enctype="multipart/form-data" class="flex flex-col gap-4 
+            [&_p]:flex [&_p]:flex-col [&_p]:gap-1
+            [&_label]:font-semibold [&_label]:text-gray-600 [&_label]:dark:text-gray-300
+            [&_input]:p-2 [&_input]:rounded-lg [&_input]:border [&_input]:border-gray-300 [&_input]:dark:border-zinc-600 [&_input]:dark:bg-zinc-700
+            [&_select]:p-2 [&_select]:rounded-lg [&_select]:border [&_select]:border-gray-300 [&_select]:dark:border-zinc-600 [&_select]:dark:bg-zinc-700 [&_select]:dark:text-gray-300
+            [&_textarea]:p-2 [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:border-gray-300 [&_textarea]:dark:border-zinc-600 [&_textarea]:dark:bg-zinc-700
+            [&_input[type=file]]:border-0 [&_input[type=file]]:p-0 
+            ">
             {% csrf_token %}
             {{ form.as_p }}
-        </div>
-    </form>
-    <button class="btn-blue" type="submit">Submit</button>
+
+            <button
+                class="w-full py-3 mt-4 font-bold text-white transition-colors bg-green-500 rounded-full hover:bg-green-600"
+                type="submit">
+                Create Song
+            </button>
+        </form>
+    </div>
 </div>
 {% endblock content %}

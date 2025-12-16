@@ -22,7 +22,7 @@ class Song(models.Model):
     song_title = models.CharField(max_length=200)
     artist = models.CharField(max_length=200)
     album = models.ForeignKey('Album', on_delete=models.CASCADE)
-    audio_file = models.FileField(upload_to='audio_files/')
+    audio_file = models.FileField(upload_to='audio_files/', blank=True, null=True)
     duration = models.CharField(max_length=20, default="0:00")
     song_cover = models.ImageField(upload_to='song_covers/', blank=True, null=True)
 
