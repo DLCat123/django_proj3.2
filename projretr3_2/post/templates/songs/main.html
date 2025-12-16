@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% if object_list %}
+<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+
+    {% for object in object_list %}
+    <a href="{% url 'post:detail' object.pk %}" class="block group">
+        <div class="relative w-full aspect-square bg-white rounded-lg shadow overflow-hidden dark:bg-zinc-600">
+            {% if object.song_cover %}
+            <img src="{{ object.song_cover.url }}" alt="{{ object.song_title }}"
+                class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300">
+            {% else %}
+            <div class="flex items-center justify-center w-full h-full text-4xl bg-gray-200 dark:bg-zinc-700">🎵</div>
+            {% endif %}
+
+            <div class="absolute bottom-0 left-0 right-0 p-2 bg-black bg-opacity-50 text-white backdrop-blur-sm">
+                <p class="text-sm font-semibold truncate">{{ object.song_title }}</p>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<h3 class="text-3xl">no songs</h3>
+{% endif %}
+{% endblock content %}

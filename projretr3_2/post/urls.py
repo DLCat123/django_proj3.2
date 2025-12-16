@@ -1,11 +1,15 @@
 from django.urls import path
-from .views import PostDetailView, PostListView, CreatePost
+from .views import SongDetailView, SongListView, CreateSong, CreateAlbum, AlbumListView, AlbumDetailView, PostListView, PostDetailView
 from . import views
 
 app_name = 'post'
 
 urlpatterns = [
-    path('', PostListView.as_view(), name="main"),
-    path('<int:pk>/', PostDetailView.as_view(), name="detail"),
-    path('create/', CreatePost.as_view(), name="create"),
+    path('', SongListView.as_view(), name="main"),
+    path('<int:pk>/', SongDetailView.as_view(), name="detail"),
+    path('create/', CreateSong.as_view(), name="create"),
+    path('album/create/', CreateAlbum.as_view(), name="create_album"),
+    path('album/', AlbumListView.as_view(), name="album"),
+    path('album/<int:pk>/', AlbumDetailView.as_view(), name="album_detail"),
+    path('post/', PostListView.as_view(), name="post"),
 ]

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex flex-col gap-10 p-4 md:p-10">
+    <!-- Album Header -->
+    <div class="flex flex-col items-center gap-6 md:flex-row md:items-end">
+        <!-- Cover Art -->
+        <div class="w-52 h-52 shadow-2xl rounded-lg overflow-hidden shrink-0">
+            <img src="{{ object.album_cover.url }}" alt="{{ object.album_title }}" class="object-cover w-full h-full">
+        </div>
+
+        <!-- Album Details -->
+        <div class="text-center md:text-left">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Album</h2>
+            <h1 class="text-5xl font-black mt-2 mb-4">{{ object.album_title }}</h1>
+            <p class="text-gray-600 dark:text-gray-300">{{ object.album_description }}</p>
+        </div>
+    </div>
+
+    <!-- Song List (Table Style) -->
+    <div class="flex flex-col gap-2">
+        {% for song in object.song_set.all %}
+        <a href="{% url 'post:detail' song.pk %}"
+            class="flex items-center justify-between p-3 rounded-md hover:bg-gray-200 dark:hover:bg-zinc-800 transition-colors group">
+            <div class="flex items-center gap-4">
+                <span class="text-gray-400 w-6 text-right group-hover:hidden">{{ forloop.counter }}</span>
+                <span class="text-green-500 w-6 text-right hidden group-hover:block"><i
+                        class="fa-solid fa-play"></i></span>
+
+                <div class="font-medium">{{ song.song_title }}</div>
+            </div>
+
+            <div class="flex items-center gap-6 text-sm text-gray-500">
+                <span>{{ song.artist }}</span>
+                <span>{{ song.duration }}</span>
+            </div>
+        </a>
+        {% empty %}
+        <p class="text-gray-500">No songs in this album yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock content %}
