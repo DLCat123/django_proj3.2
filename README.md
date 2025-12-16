@@ -1,1 +1,1 @@
-# django_proj3.2
+SPOTIFY CLONE
