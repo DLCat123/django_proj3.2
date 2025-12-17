@@ -263,9 +263,51 @@ def save_artist_album_to_database(artist_name: str):
     print(f"[save_artist] Successfully processed {len(album_ids)} albums for artist '{display_name}'.")
     return True
 
+#does not work
+def import_top_50_artists():
+    """
+    """
+    search_query = "Top 50 - Global"
+    print(f"Searching for playlist '{search_query}'...")
+    
+    try:
+        # Search for the playlist to get a fresh/valid ID
+        search_results = sp.search(q=search_query, type='playlist', limit=1)
+        items = search_results.get('playlists', {}).get('items', [])
+        
+        if not items:
+            print("Could not find 'Top 50 - Global' playlist.")
+            return
+
+        playlist_id = items[0]['id']
+        playlist_name = items[0]['name']
+        print(f"Found playlist: '{playlist_name}' (ID: {playlist_id})")
+
+        # Get playlist tracks
+        results = sp.playlist_items(playlist_id, additional_types=['track'])
+
+        tracks = results['items']
+        
+        # Extract unique artist names
+        artist_names = set()
+        for item in tracks:
+            track = item.get('track')
+            if track and track.get('artists'):
+                # Get the primary artist of each track
+                artist_name = track['artists'][0]['name']
+                artist_names.add(artist_name)
+        
+        print(f"Found {len(artist_names)} unique artists. Starting import...")
+        
+        # Import each artist
+        for index, artist in enumerate(artist_names, 1):
+            print(f"\n--- Processing {index}/{len(artist_names)}: {artist} ---")
+            save_artist_album_to_database(artist)
+            
+        print("\n[import_top_50] Completed importing top 50 artists!")
+        
+    except Exception as e:
+        print(f"Error importing top 50 artists: {e}")
+
 if __name__ == "__main__":
-    album_id = search_album_id('Taylor Swift')
-    print(search_artist_albums('Taylor Swift')[0])
-    album_data = parse_album_data(search_artist_albums('Taylor Swift')[0])
-    print(album_data['cover'])
-    print(album_data['tracks'])
+    import_top_50_artists()

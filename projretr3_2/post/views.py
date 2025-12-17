@@ -1,12 +1,14 @@
-from django.shortcuts import render
-from django.views.generic import ListView, DetailView,  CreateView
+from django.shortcuts import render, get_object_or_404, redirect
+from django.views.generic import ListView, DetailView, CreateView, View
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
 from .models import Song, Album, Posts, Artist
 from django.contrib.auth.decorators import login_required
 from . import api
 from django.contrib.auth.forms import UserCreationForm
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
+from django.contrib import messages
+from .api import save_artist_album_to_database
 
 # Create your views here.
 
@@ -104,3 +106,25 @@ class CreateArtist(LoginRequiredMixin, CreateView):
         # object.author = self.request.user 
         # object.save()
         return super().form_valid(form)
+
+class AddArtistFromSpotifyView(View):
+    def get(self, request):
+        return render(request, 'artists/add_from_spotify.html')
+
+    def post(self, request):
+        artist_name = request.POST.get('artist_name')
+        if artist_name:
+            # Trigger the import
+            try:
+                success = save_artist_album_to_database(artist_name)
+                if success:
+                    # Try to find the artist to redirect to their detail page
+                    artist = Artist.objects.filter(name__icontains=artist_name).first()
+                    if artist:
+                         return redirect('post:artist-detail', pk=artist.pk)
+                    return redirect('post:main')
+                else:
+                    return render(request, 'artists/add_from_spotify.html', {'error': f"Could not find artist '{artist_name}' on Spotify."})
+            except Exception as e:
+                return render(request, 'artists/add_from_spotify.html', {'error': f"An error occurred: {e}"})
+        return redirect('post:main')
