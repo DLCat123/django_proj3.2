@@ -3,8 +3,14 @@
 {% block content %}
 <div class="flex flex-col items-center justify-center min-h-screen p-10 text-center gap-6">
     <!-- Album Cover -->
-    <div class="w-64 h-64 shadow-lg rounded-xl overflow-hidden">
-        <img src="{{ object.song_cover.url }}" alt="{{ object.song_title }}" class="object-cover w-full h-full">
+    <div class="w-64 h-64 shadow-lg rounded-xl overflow-hidden bg-gray-200 flex items-center justify-center">
+        {% if object.album.album_cover %}
+        <img src="{{ object.album.album_cover.url }}" alt="{{ object.song_title }}" class="object-cover w-full h-full">
+        {% else %}
+        <div class="flex items-center justify-center w-full h-full bg-slate-300">
+            <span class="text-4xl text-gray-500 font-bold">{{ object.song_title|slice:":1" }}</span>
+        </div>
+        {% endif %}
     </div>
 
     <!-- Song Info -->
@@ -15,10 +21,19 @@
 
     <!-- Audio Player -->
     <div class="w-full max-w-md bg-zinc-100 p-4 rounded-full shadow-md mt-4">
+        {% if object.audio_file %}
         <audio controls class="w-full">
             <source src="{{ object.audio_file.url }}" type="audio/mp3">
             Your browser does not support the audio element.
         </audio>
+        {% elif object.preview_url %}
+        <audio controls class="w-full">
+            <source src="{{ object.preview_url }}" type="audio/mpeg">
+            Your browser does not support the audio element.
+        </audio>
+        {% else %}
+        <p class="text-red-500">No audio available</p>
+        {% endif %}
     </div>
 </div>
 {% endblock content %}

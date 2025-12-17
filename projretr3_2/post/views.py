@@ -2,7 +2,7 @@ from django.shortcuts import render
 from django.views.generic import ListView, DetailView,  CreateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
-from .models import Song, Album, Posts
+from .models import Song, Album, Posts, Artist
 from django.contrib.auth.decorators import login_required
 from . import api
 from django.contrib.auth.forms import UserCreationForm
@@ -35,30 +35,16 @@ class AlbumDetailView(DetailView):
 class CreateSong(LoginRequiredMixin, CreateView):
     model = Song
     template_name = 'songs/create.html'
-    fields = ['song_title', 'artist', 'album', 'audio_file', 'duration', 'song_cover']
+    fields = ['song_title', 'artist', 'album', 'audio_file', 'duration', 'spotify_id', 'track_number']
     
     success_url = '/'
-    
-    def form_valid(self, form):
-        object = form.save(commit=False)
-        object.author = self.request.user 
-        object.save()
-        
-        return super().form_valid(form)
 
 class CreateAlbum(LoginRequiredMixin, CreateView):
     model = Album
     template_name = 'albums/create.html'
-    fields = ['album_title', 'album_cover', 'album_description']
+    fields = ['album_title', 'album_cover', 'artist', 'spotify_id', 'release_date']
     
     success_url = '/'
-    
-    def form_valid(self, form):
-        object = form.save(commit=False)
-        object.author = self.request.user 
-        object.save()
-        
-        return super().form_valid(form)
 
 class PostListView(ListView):
     model = Posts
@@ -84,5 +70,37 @@ class CreatePosts(LoginRequiredMixin, CreateView):
 
 def spotify_search_view(request):
     query = request.GET.get('q', 'Coldplay')
-    results = api.search_spotify(query)
+    results = api.search_album(query)
     return JsonResponse(results, safe=False, json_dumps_params={'indent': 2})
+
+class ArtistListView(ListView):
+    model = Artist
+    template_name = 'artists/main.html'
+    context_object_name = 'artists'
+
+class ArtistDetailView(DetailView):
+    model = Artist
+    template_name = 'artists/detail.html'
+    context_object_name = 'artist'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Add albums and songs to the context
+        context['albums'] = self.object.album_set.all()
+        # Alternatively, if you want all songs by this artist:
+        context['songs'] = self.object.song_set.all()
+        return context
+
+class CreateArtist(LoginRequiredMixin, CreateView):
+    model = Artist
+    template_name = 'artists/create.html'
+    fields = ['name', 'spotify_id', 'image_url', 'genres']
+    
+    success_url = '/'
+
+    def form_valid(self, form):
+        # Artist typically isn't linked to a user, but if it is:
+        # object = form.save(commit=False)
+        # object.author = self.request.user 
+        # object.save()
+        return super().form_valid(form)

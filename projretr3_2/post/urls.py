@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import SongDetailView, SongListView, CreateSong, CreateAlbum, AlbumListView, AlbumDetailView, PostListView, PostDetailView
+from .views import SongDetailView, SongListView, CreateSong, CreateAlbum, AlbumListView, AlbumDetailView, PostListView, PostDetailView, ArtistListView, ArtistDetailView, CreateArtist
 from . import views
 
 app_name = 'post'
@@ -13,4 +13,7 @@ urlpatterns = [
     path('album/<int:pk>/', AlbumDetailView.as_view(), name="album_detail"),
     path('post/', PostListView.as_view(), name="post"),
     path('api/search/', views.spotify_search_view, name="spotify_search"),
+    path('artists/', ArtistListView.as_view(), name="artists"),
+    path('artists/<int:pk>/', ArtistDetailView.as_view(), name="artist-detail"),
+    path('artists/create/', CreateArtist.as_view(), name="create_artist"),
 ]

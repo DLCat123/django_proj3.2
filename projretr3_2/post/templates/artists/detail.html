@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex flex-col gap-10 p-4 md:p-10">
+    <!-- Artist Header -->
+    <div class="flex flex-col items-center gap-6 md:flex-row md:items-end">
+        <!-- Artist Image -->
+        <div class="w-52 h-52 shadow-2xl rounded-full overflow-hidden shrink-0">
+            {% if artist.image_url %}
+            <img src="{{ artist.image_url }}" alt="{{ artist.name }}" class="object-cover w-full h-full">
+            {% else %}
+            <div class="w-full h-full bg-gray-500 flex items-center justify-center">
+                <span class="text-6xl text-white">{{ artist.name|slice:":1" }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Artist Details -->
+        <div class="text-center md:text-left">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Artist</h2>
+            <h1 class="text-5xl font-black mt-2 mb-4">{{ artist.name }}</h1>
+            <p class="text-gray-600 dark:text-gray-300">{{ artist.genres|cut:"["|cut:"]"|cut:"'" }}</p>
+        </div>
+    </div>
+
+    <!-- Albums List (Horizontal Scroll or Grid) -->
+    <div>
+        <h2 class="text-xl font-bold mb-4">Albums</h2>
+        <div class="flex gap-4 overflow-x-auto pb-4">
+            {% for album in albums %}
+            <a href="{% url 'post:album_detail' album.pk %}" class="w-40 shrink-0 group">
+                <div class="w-40 h-40 shadow-lg rounded-lg overflow-hidden mb-2">
+                    {% if album.album_cover %}
+                    {% if 'http' in album.album_cover.name or 'http' in album.album_cover %}
+                    <img src="{{ album.album_cover }}"
+                        class="object-cover w-full h-full group-hover:scale-105 transition-transform"
+                        alt="{{ album.album_title }}">
+                    {% else %}
+                    <img src="{{ album.album_cover.url }}"
+                        class="object-cover w-full h-full group-hover:scale-105 transition-transform"
+                        alt="{{ album.album_title }}">
+                    {% endif %}
+                    {% else %}
+                    <div class="bg-gray-700 w-full h-full flex items-center justify-center text-white">
+                        {{ album.album_title|slice:":1" }}
+                    </div>
+                    {% endif %}
+                </div>
+                <h3 class="font-bold text-sm truncate group-hover:underline">{{ album.album_title }}</h3>
+                <p class="text-xs text-gray-500">{{ album.release_date|date:"Y" }}</p>
+            </a>
+            {% empty %}
+            <p class="text-gray-500">No albums found.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+
+    <!-- Song List (Table Style) -->
+    <div class="flex flex-col gap-2">
+        <h2 class="text-xl font-bold mb-2">Top Songs</h2>
+        {% for song in songs %}
+        <a href="{% url 'post:detail' song.pk %}"
+            class="flex items-center justify-between p-3 rounded-md hover:bg-gray-200 dark:hover:bg-zinc-800 transition-colors group">
+            <div class="flex items-center gap-4">
+                <span class="text-gray-400 w-6 text-right group-hover:hidden">{{ forloop.counter }}</span>
+                <span class="text-green-500 w-6 text-right hidden group-hover:block"><i
+                        class="fa-solid fa-play"></i></span>
+
+                <div class="font-medium">{{ song.song_title }}</div>
+            </div>
+
+            <div class="flex items-center gap-6 text-sm text-gray-500">
+                <span>{{ song.album.album_title }}</span>
+                <span>{{ song.duration }}</span>
+            </div>
+        </a>
+        {% empty %}
+        <p class="text-gray-500">No songs found for this artist.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock content %}

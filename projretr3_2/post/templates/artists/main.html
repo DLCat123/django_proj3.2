@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="p-10">
+    <h1 class="text-3xl font-bold mb-8">Artists</h1>
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+        {% for artist in artists %}
+        <a href="{% url 'post:artist-detail' artist.pk %}" class="group block">
+            <div
+                class="bg-white dark:bg-zinc-800 rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 h-full flex flex-col">
+                <div class="aspect-square w-full overflow-hidden">
+                    {% if artist.image_url %}
+                    <img src="{{ artist.image_url }}"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        alt="{{ artist.name }}">
+                    {% else %}
+                    <div class="w-full h-full bg-gray-500 flex items-center justify-center text-white">
+                        <span class="text-4xl">{{ artist.name|slice:":1" }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="p-4 flex-grow flex flex-col justify-center text-center">
+                    <h5 class="font-bold text-lg truncate text-gray-900 dark:text-gray-100 mb-1">{{ artist.name }}</h5>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <p class="col-span-full text-center text-gray-500">No artists found.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
