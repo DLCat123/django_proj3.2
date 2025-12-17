@@ -1,5 +1,6 @@
 <nav class="flex items-center justify-between h-20 text-black bg-slate-400 dark:bg-slate-900 dark:text-gray-100">
     <ul class="flex">
+        {% if user.is_authenticated %}
         <li class="px-4">
             <a href="{% url 'post:create' %}" class="hover:text-zinc-400">
                 Create Song
@@ -10,6 +11,7 @@
                 Create Album
             </a>
         </li>
+        {% endif %}
         <li class="px-4">
             <a href="{% url 'post:main' %}" class="hover:text-zinc-400">
                 Home
@@ -26,14 +28,35 @@
             </a>
         </li>
     </ul>
-    <div>
-        <a href="{% url 'change-theme' %}"
-            class="px-4 py-2 duration-300 bg-gray-100 rounded-xl hover:text-gray-300 dark:bg-slate-600 ">
-            {% if is_dark_theme %}
-            <i class="fa-solid fa-sun"></i>
-            {% else %}
-            <i class="fa-solid fa-moon"></i>
-            {% endif %}
-        </a>
+    <div class="flex items-center">
+        {% if user.is_authenticated %}
+        <div class="px-4">
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="hover:text-zinc-400 font-bold">Logout</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="px-4">
+            <a href="{% url 'login' %}" class="hover:text-zinc-400 font-bold">
+                Login
+            </a>
+        </div>
+        <div class="px-4">
+            <a href="{% url 'register' %}" class="hover:text-zinc-400 font-bold">
+                Sign Up
+            </a>
+        </div>
+        {% endif %}
+        <div>
+            <a href="{% url 'change-theme' %}"
+                class="px-4 py-2 duration-300 bg-gray-100 rounded-xl hover:text-gray-300 dark:bg-slate-600 ">
+                {% if is_dark_theme %}
+                <i class="fa-solid fa-sun"></i>
+                {% else %}
+                <i class="fa-solid fa-moon"></i>
+                {% endif %}
+            </a>
+        </div>
     </div>
 </nav>

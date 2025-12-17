@@ -17,12 +17,15 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from theme.views import change_theme
+from post.views import SignUpView
 
 from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('accounts/register/', SignUpView.as_view(), name='register'),
+    path('accounts/', include('django.contrib.auth.urls')),
     path('switch-theme/', change_theme, name="change-theme"),
     path('', include('post.urls', namespace='post')),
     path("__reload__/", include("django_browser_reload.urls")),

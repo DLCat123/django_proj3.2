@@ -11,14 +11,27 @@ SPOTIPY_CLIENT_ID = os.getenv("API_KEY")
 SPOTIPY_CLIENT_SECRET = os.getenv("SECRET_KEY")
 SPOTIPY_REDIRECT_URI = os.getenv("REDIRECT_URI")
 
-sp = spotipy.Spotify(
-    auth_manager=SpotifyClientCredentials(
-        client_id=SPOTIPY_CLIENT_ID,
-        client_secret=SPOTIPY_CLIENT_SECRET
-    )
-)
+def get_spotify_client():
+    if not SPOTIPY_CLIENT_ID or not SPOTIPY_CLIENT_SECRET:
+        print("Warning: Spotify credentials (API_KEY, SECRET_KEY) not found in environment.")
+        return None
+    try:
+        return spotipy.Spotify(
+            auth_manager=SpotifyClientCredentials(
+                client_id=SPOTIPY_CLIENT_ID,
+                client_secret=SPOTIPY_CLIENT_SECRET
+            )
+        )
+    except Exception as e:
+        print(f"Error initializing Spotify client: {e}")
+        return None
+
+sp = get_spotify_client()
 
 def search_spotify(query):
+    if not sp:
+        print("Spotify client is not available.")
+        return []
     try:
         results = sp.search(q=query, limit=10)
         return results

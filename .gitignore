@@ -6,3 +6,4 @@ db.sqlite3
 .env
 projretr3_2/media/
 .cache
+install_log*.txt
